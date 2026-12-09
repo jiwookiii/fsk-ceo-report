@@ -1,4 +1,4 @@
-# 대표님 보고 판 교체 + 계정 맞추기(한 번에)
+﻿# 대표님 보고 판 교체 + 계정 맞추기(한 번에)
 #   계정·비밀번호의 원본은 fsk-report(..\site). 매번 그 keys.json·u.enc.json을 복사한 뒤 새 판을 만들고 예전 판을 지움
 #   → 판이 지금 계정으로 다시 잠기므로 관리자 초기화·계정 추가도 이 스크립트 한 번이면 이 사이트에 반영됨
 #   관리 도구도 fsk-report의 tools/site.mjs를 그대로 씀(사본 없음)
@@ -24,5 +24,9 @@ $old = @((& node $tool list) | ForEach-Object { if ($_ -match '^\s+(v[0-9a-f]{12
 Run add --html $Html --month $Month --label $Label --date $Date --summary $Summary
 foreach ($v in $old) { Run drop $v }
 Run verify
-foreach ($f in 'keys.json', 'u.enc.json') { if ((Get-FileHash "$fsk\data\$f").Hash -ne (Get-FileHash "data\$f").Hash) { throw "$f 가 fsk-report와 다름" } }
+if ((Get-FileHash "$fsk\data\keys.json").Hash -ne (Get-FileHash 'data\keys.json').Hash) { throw 'keys.json이 fsk-report와 다름' }
+# u.enc.json은 저장할 때마다 새 무작위 값으로 다시 잠겨 바이트가 달라짐 → 풀어 본 계정 목록(아이디·이름·워터마크)으로 비교
+$acct = { param($s) $env:FSK_SITE = $s; @(& node $tool list) | Where-Object { $_ -notmatch '^\s+v[0-9a-f]{12}\s' -and $_ -notmatch '^판 ' } }
+$mine = & $acct $PWD.Path; $theirs = & $acct $fsk; $env:FSK_SITE = $PWD.Path
+if (($mine -join "`n") -ne ($theirs -join "`n")) { throw '계정 목록이 fsk-report와 다름' }
 .\deploy.ps1 -Message $Message -VercelUrl '' -SiteUrl 'https://jiwookiii.github.io/fsk-dashboard-summary/'
