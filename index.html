@@ -198,7 +198,7 @@ g('pf').onsubmit=async e=>{e.preventDefault();const m=g('pm'),b=g('pgo');m.textC
 // 변경 코드 자동 전송(api/pw → GitHub Actions가 확인·반영) → keys.json에 새 공개키가 보이면 반영 완료
 async function sendCode(code,pub,npriv){const h=ME.h,st=g('pstat'),say=(t,bad)=>{st.textContent=t;st.style.color=bad?'#EA002C':'';g('ptxt').textContent=t;g('ptoast').style.color=bad?'#EA002C':'';g('pshow').hidden=!bad;g('ptoast').hidden=false};
  say('자동 반영 요청 중…');
- try{const r=await fetch('api/pw',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.e||('HTTP '+r.status))}
+ try{const r=await fetch('https://fsk-report.vercel.app/api/pw',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.e||('HTTP '+r.status))}
  catch(e){return say('자동 반영 요청 실패('+(e.message||e)+') — 아래 코드를 복사해 관리자에게 전달',true)}
  say('새 비밀번호 반영 중(1~3분) — 문서는 지금 바로 보면 됨. 반영 전에 다시 로그인하면 기존 비밀번호로');if(g('pwd').open)g('pwd').close();   // 기다리지 않고 문서부터 엶(첫 로그인 강제 변경 포함)
  for(let i=0;i<24;i++){await new Promise(r=>setTimeout(r,10000));
