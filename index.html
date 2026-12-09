@@ -74,7 +74,7 @@ input:focus-visible{outline:2px solid #0E306D;outline-offset:0}
   <div class="row"><button class="bs" type="button" id="pcancel">취소</button><button class="bp" id="pgo" type="submit" style="margin:0">비밀번호 변경</button></div>
  </form>
  <div id="pout" hidden>
-  <h2>비밀번호 변경 요청됨</h2>
+  <h2 id="ph">비밀번호 변경 요청됨</h2>
   <p id="pstat" class="note" style="margin:0 0 10px"></p>
   <div class="note"><b>이 코드에는 비밀번호가 없음</b> — 새 비밀번호로 잠근 열쇠와 본인 서명만 들어 있음.<br>보통 <b>자동으로 반영</b>되어 1~3분 뒤부터 새 비밀번호로만 열림(그 전에는 기존 비밀번호). 자동 반영이 실패했다고 나오면 아래 코드를 <b>[코드 복사]</b>해 관리자에게 메신저로 전달</div>
   <textarea id="pcode" readonly></textarea>
@@ -174,11 +174,11 @@ setInterval(idleCheck,20000);document.addEventListener('visibilitychange',()=>{i
 g('vmin').onclick=()=>{const b=g('vb');b.classList.toggle('min');g('vmin').textContent=b.classList.contains('min')?'문서·계정':'–'};
 
 // 비밀번호 변경: 새 키 쌍을 새 비밀번호로 잠그고, 현재 키로 서명한 변경 코드를 만듦(관리자가 반영)
-g('vc').onclick=()=>{['p0','p1','p2'].forEach(x=>g(x).value='');g('pm').textContent='';g('pf').hidden=false;g('pout').hidden=true;g('pforce').hidden=!FORCE;g('pcancel').hidden=FORCE;g('pwd').showModal();g('p0').focus()};
+g('vc').onclick=()=>{['p0','p1','p2'].forEach(x=>g(x).value='');g('pm').textContent='';g('pf').hidden=false;g('pout').hidden=true;g('pforce').hidden=!FORCE;g('ph').textContent='비밀번호 변경 요청됨';g('pcancel').hidden=FORCE;g('pwd').showModal();g('p0').focus()};
 g('pcancel').onclick=()=>g('pwd').close();
 g('pwd').addEventListener('cancel',e=>{if(FORCE&&!g('pf').hidden)e.preventDefault()});   // 강제 변경 중에는 Esc로 못 닫음
 g('pdone').onclick=()=>g('pwd').close();
-g('pwd').addEventListener('close',()=>{if(FORCE&&!g('pout').hidden){FORCE=false;showDocs()}});   // 코드를 만든 뒤 닫으면(버튼·Esc) 문서 열기
+g('pwd').addEventListener('close',()=>{if(!FORCE)return;if(!g('pout').hidden){FORCE=false;showDocs()}else location.reload()});   // 코드를 만든 뒤 닫으면(버튼·Esc) 문서 열기. 바꾸기 전에 닫히면(Esc 연타는 브라우저가 못 막음) 로그인 화면으로
 g('pf').onsubmit=async e=>{e.preventDefault();const m=g('pm'),b=g('pgo');m.textContent='';
  const p0=g('p0').value,p1=g('p1').value,p2=g('p2').value;
  if(p1!==p2)return m.textContent='새 비밀번호 두 칸이 다름';
@@ -199,7 +199,7 @@ g('pf').onsubmit=async e=>{e.preventDefault();const m=g('pm'),b=g('pgo');m.textC
 async function sendCode(code,pub,npriv){const h=ME.h,st=g('pstat'),say=(t,bad)=>{st.textContent=t;st.style.color=bad?'#EA002C':'';g('ptxt').textContent=t;g('ptoast').style.color=bad?'#EA002C':'';g('pshow').hidden=!bad;g('ptoast').hidden=false};
  say('자동 반영 요청 중…');
  try{const r=await fetch('https://fsk-report.vercel.app/api/pw',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.e||('HTTP '+r.status))}
- catch(e){return say('자동 반영 요청 실패('+(e.message||e)+') — 아래 코드를 복사해 관리자에게 전달',true)}
+ catch(e){g('ph').textContent='자동 반영 실패 — 아래 코드를 관리자에게 전달';return say('자동 반영 요청 실패('+(e.message||e)+') — 아래 코드를 복사해 관리자에게 전달',true)}
  say('새 비밀번호 반영 중(1~3분) — 문서는 지금 바로 보면 됨. 반영 전에 다시 로그인하면 기존 비밀번호로');if(g('pwd').open)g('pwd').close();   // 기다리지 않고 문서부터 엶(첫 로그인 강제 변경 포함)
  for(let i=0;i<24;i++){await new Promise(r=>setTimeout(r,10000));
   try{const k=await (await fetch('data/keys.json?t='+Date.now(),{cache:'no-store'})).json(),u=k.users.find(x=>x.h===h);if(u&&u.pub===pub){if(ME&&ME.h===h){K=k;C=await J('data/catalog.json');const vid=CUR&&CUR.vid,vs=await buildVs(h,npriv);if(vs.length){ME.priv=npriv;ME.u=u;ME.vs=vs;const ix=vs.findIndex(v=>v.vid===vid);if(ix>=0){CURI=ix;CUR=vs[ix];drawVs()}else{CURI=-1;CUR=null;g('rv').srcdoc='';g('vsum').textContent='';drawVs();g('vs').selectedIndex=-1;await openV(0)}}}say('새 비밀번호 반영 완료 — 다음 로그인부터 새 비밀번호 사용');return setTimeout(()=>g('ptoast').hidden=true,8000)}}catch(_){}}
