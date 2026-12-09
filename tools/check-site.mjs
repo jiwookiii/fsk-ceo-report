@@ -20,7 +20,7 @@ const ALLOW = [
   /^index\.html$/, /^robots\.txt$/, /^\.nojekyll$/,
   /^\.gitignore$/, /^\.gitattributes$/, /^README\.md$/, /^vercel\.json$/, /^middleware\.js$/,
   /^data\/keys\.json$/, /^data\/catalog\.json$/, RPT,
-  /^tools\/(check-site|site)\.mjs$/, /^data\/u\.enc\.json$/, /^api\/pw\.js$/, /^\.github\/workflows\/pw\.yml$/, /^\.vercelignore$/, /^\.githooks\/pre-(commit|push)$/, /^deploy\.(ps1|cmd)$/,
+  /^tools\/(check-site|site)\.mjs$/, /^data\/u\.enc\.json$/, /^api\/pw\.js$/, /^\.github\/workflows\/pw\.yml$/, /^\.vercelignore$/, /^\.githooks\/pre-(commit|push)$/, /^deploy\.(ps1|cmd)$/, /^publish\.ps1$/,
 ];
 // 개인키 유출 차단: JWK 개인키 모양 + (이 PC에 있으면) 실제 관리자 개인키 값. 값은 출력하지 않음
 const PRIV = [/"d"\s*:\s*"[A-Za-z0-9_-]{40,}"/, /"kty"\s*:\s*"EC"[^}]*"d"\s*:/, /-----BEGIN [A-Z ]*PRIVATE KEY-----/];
